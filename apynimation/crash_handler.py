@@ -28,13 +28,14 @@ class Handler:
         frames = traceback.extract_tb(exc_traceback)
         blob = []
         for i in frames:
-            blob.append(i._lines)
+            blob.append(i.lineno)
+            # for some reason traceback frames had ._line instead of ._lines in py v3.11
+            # either way this is just unused spaghetti code.
             # offset = len(i._lines) - len(i._lines.lstrip())
             # prefix = i.line[:i.colno-offset]
             # suffix = i.line[i.end_colno-offset:]
             # where = i.line[i.colno-offset : i.end_colno-offset]
             # print(f"    {i.name}:{i.lineno} {prefix}{BOLD}{where}{UNBOLD}{suffix}")
-        blob = "".join(blob)
         if blob == self.prev_blob:
             self.repeats += 1
             print(f"^^^ previous exception repeated {self.repeats} times", end="\r")
