@@ -172,6 +172,7 @@ class _WindowClass(Container):
         self.event_map = {}
         self.stepped = False
         self.drawn = False
+        self.handled = False
 
         self.res = (640, 480) # default
         self.center = pg.Vector2(self.res) / 2
@@ -209,18 +210,20 @@ class _WindowClass(Container):
 
     def step(self, t=None):
         if t is None:
-            t = Window.t
+            t = self.t
 
         # processing: Window then Scene
         super().step(t)
         if self.scene:
-            self.scene.step(Window.t)
+            self.scene.step(t)
+        self.t += self.dt
+
         self.stepped = True
 
     def draw(self, target=None):
         is_on_window = target is None
         if is_on_window:
-            target = Window.surface
+            target = self.surface
             self.clear()
 
         # drawing: Scene then Window
@@ -230,21 +233,10 @@ class _WindowClass(Container):
 
         if is_on_window:
             self.post()
+
         self.drawn = True
 
-    def finish_frame(self):
-        if not self.stepped:
-            self.step()
-        if not self.drawn:
-            self.draw()
-
-        pg.display.flip()
-        self.clock.tick(self.fps)
-        self.stepped = False
-        self.drawn = False
-
-        # handling stuff
-        self.t += self.dt
+    def handle_events(self):
         Input.step()
 
         for ev in pg.event.get():
@@ -260,6 +252,24 @@ class _WindowClass(Container):
             func = self.scene.event_map.get(ev.type, self.scene.global_handler)
             if func is not None:
                 func(ev)
+
+        self.handled = True
+
+    def finish_frame(self):
+        if not self.stepped:
+            self.step()
+        if not self.drawn:
+            self.draw()
+
+        pg.display.flip()
+        self.clock.tick(self.fps)
+
+        if not self.handled:
+            self.handle_events()
+
+        self.stepped = False
+        self.drawn = False
+        self.handled = False
 
     def event_handler(self, arg, _nowarn=False):
         # a decorator-ish way to define an event handler
@@ -355,9 +365,12 @@ class Scene(Container):
 class Layer(Container):
     DISABLE_BUFFER = False
 
-    def __init__(self, _surface_flags=pg.SRCALPHA):
+    def __init__(self, _surface_flags=pg.SRCALPHA, _res=None):
         super().__init__()
-        self.surf = pg.Surface(Window.res, _surface_flags)
+        if _res is None:
+            # using default Window's resolution
+            _res = Window.res
+        self.surf = pg.Surface(_res, _surface_flags)
 
     def draw(self, target):
         if self.DISABLE_BUFFER:
