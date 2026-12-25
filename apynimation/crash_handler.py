@@ -38,7 +38,10 @@ class Handler:
             # print(f"    {i.name}:{i.lineno} {prefix}{BOLD}{where}{UNBOLD}{suffix}")
         if blob == self.prev_blob:
             self.repeats += 1
-            print(f"^^^ previous exception repeated {self.repeats} times", end="\r")
+            line = f"^^^ previous exception repeated {self.repeats} times"
+            if self.repeats > 1:
+                line = "\x1b[F" + line # move up one line
+            print(line)
             return True
         self.prev_blob = blob
         self.repeats = 0
