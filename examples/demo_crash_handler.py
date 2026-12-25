@@ -9,25 +9,33 @@ Window.create("Crash handler test")
 crash_handler = WindowHandler(Window)
 
 
-sky_color = pg.Color(20, 40, 80)
+sky_color = pg.Color(0, 63, 127)
 Window.clear = lambda: Window.surface.fill(sky_color)
 
 
 scene = Scene()
 Window.scene = scene
 
+water_y = 600
+water_color = pg.Color(0, 50, 100)
 
-horizon_color = pg.Color(255, 0, 0)
-horizon_x = Window.res[0] - 200
-horizon_top = Point(horizon_x, 0)
-horizon_bot = Point(horizon_x, Window.res[1])
+circle = Circle(Input.mouse_pos, r=20, width=0)
+scene.add(circle)
+scene.add(Rect(0, water_y, *Window.res, color=water_color))
 
-font = pg.font.SysFont("consolas", 25)
-scene.add(
-    Line(horizon_top, horizon_bot, color=horizon_color, width=5),
-    Rect(horizon_x, 0, 200, Window.res[1], color="black"),
-    Text(font, "Move your mouse to the right side of the screen", pos=(25, 25)),
-)
+
+@add_to(scene)
+class reflected(Drawable):
+    def __init__(self):
+        self.center = pg.Vector2(0, 0)
+        self.w = 50
+        self.h = 50
+        self.color = pg.Color(30, 100, 150)
+
+    def draw(self, target):
+        x = self.center.x - self.w / 2
+        y = self.center.y - self.h / 2
+        pg.draw.ellipse(target, self.color, (x, y, self.w, self.h))
 
 
 while Window.is_open:
@@ -37,7 +45,8 @@ while Window.is_open:
     # if your window ever gets stuck, hit ctrl+c in the console, or just close it
 
     with crash_handler:
-        factor = min(10000 / (horizon_x - Input.mouse_pos.x), 255)
-        horizon_color.update(int(factor), 0, 0)
+        y = water_y - Input.mouse_pos.y
+        reflected.center.update(Input.mouse_pos.x, y ** 0.9 + 600)
+        reflected.h = int(y ** 0.5)
 
     Window.finish_frame()
