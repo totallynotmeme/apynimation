@@ -6,6 +6,8 @@ from . import Window
 from bisect import bisect_right
 
 
+NEGATIVE_INF = float("-inf")
+
 class Ticker:
     def __init__(self, time, wrap=False, _val=0):
         self.time = time
@@ -105,7 +107,7 @@ class Limiter:
 
     def __init__(self, cooldown, _last_call=None):
         self.cooldown = cooldown
-        self.last_call = _last_call or -999999999 # float("-inf") doesn't exist
+        self.last_call = _last_call or NEGATIVE_INF # NEGATIVE_INF does exist
 
     def __repr__(self):
         return f"<{self.__class__.__name__} every {self.cooldown}s>"
@@ -305,3 +307,24 @@ class Pulse:
             return False
         self.val = val
         return True
+
+
+class Prioritized:
+    def __init__(self, val=None, priority=NEGATIVE_INF):
+        self.val = val
+        self.priority = priority
+
+    def __repr__(self):
+        return f"{self.__class__.__name__}({repr(self.val)}, priority={self.priority})"
+
+    def set(self, val, priority=NEGATIVE_INF):
+        if priority < self.priority:
+            return False
+        self.val = val
+        self.priority = priority
+        return True
+
+    def reset(self, val=...):
+        self.priority = NEGATIVE_INF
+        if val is not Ellipsis:
+            self.val = val
