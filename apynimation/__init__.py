@@ -396,6 +396,22 @@ class Layer(Container):
         target.blit(self.surf, (0, 0))
 
 
+class LayerMasked(Layer):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        size = self.surf.get_size()
+        self.mask = pg.Surface(size, pg.SRCALPHA)
+
+    def draw(self, target):
+        self.clear()
+
+        if self.objects:
+            super().draw(self.surf)
+
+        self.surf.blit(self.mask, (0, 0), None, pg.BLEND_RGBA_MULT)
+        self.blit(target)
+
+
 # points
 class Point(pg.Vector2): # technically also Drawable
     # Vector2's __init__ works here, no need to re-define it

@@ -1,3 +1,8 @@
+# WIP demo(?)
+# this is currently used for testing new features.
+# things might change a lot
+
+
 from apynimation import *
 from apynimation.crash_handler import WindowHandler
 from apynimation.preffects import *
@@ -33,6 +38,19 @@ col_1 = Color((255, 0, 0))
 col_2 = Color((0, 0, 255))
 
 
+that_layer = LayerMasked()
+Window.add(that_layer)
+
+that_layer_bg = pg.Surface(Window.res)
+
+draw_gradient(that_layer_bg, col_2, col_1, -100, res=20)
+pg.draw.line(that_layer_bg, "red", (Window.center.x, 0), (Window.center.x, Window.res[1]), 50)
+
+@that_layer.function
+def clear():
+    that_layer.surf.blit(that_layer_bg, (0, 0))
+
+
 # y0 = 0
 # y1 = Window.res[1] / 3
 # y2 = y1 * 2
@@ -57,9 +75,14 @@ while Window.is_open:
     """
 
     offset = sin(Window.t) * 800
+    mask_pos = Window.center + (sin(Window.t / 1.2) * 300, 0)
     fps_counter.text = f"FPS: {Window.clock.get_fps():.1f}"
 
     with crash_handler:
+        # updating the mask
+        that_layer.mask.fill((0, 0, 0, 0))
+        pg.draw.circle(that_layer.mask, (255, 255, 255, 255), mask_pos, 300)
+        # redrawing the gradient (not recommended to do on each frame)
         surface.fill("black")
         draw_gradient(surface, col_1, col_2, offset, res=50)
 
