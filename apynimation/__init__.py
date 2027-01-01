@@ -11,6 +11,7 @@ from math import ceil
 # ceil - imported above
 lerp = pg.math.lerp
 clamp = pg.math.clamp
+Color = pg.Color
 
 # for @event_handler decorators
 def _guess_event_type(name):
